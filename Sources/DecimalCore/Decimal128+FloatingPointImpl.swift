@@ -360,10 +360,10 @@ extension Decimal128 {
     var c: (high: UInt128, low: UInt128)
     var sticky = false
     let n_ = ez &- exy
-    if n_ >= 0 && n_ <= 34 {
-      let cz_ = n_ == 0
-        ? (high: 0, low: cz)
-        : unsafe cz._multipliedFullWidth(by: ._exp10[unchecked: n_])
+    if n_ >= 0 && (n_ <= 34 || n_ &+ cz._commonLogarithm <= 67) {
+      let cz_ = unsafe n_ <= 38
+        ? cz._multipliedFullWidth(by: ._exp10[unchecked: n_])
+        : (cz &* ._exp10[unchecked: n_ &- 34])._multipliedFullWidth(by: ._1e34)
       // Compute `cxy + cz_` if same sign,
       // or `abs(cxy - cz_) = abs(~(~cxy + cz_))` if not.
       let mask: UInt128 = sameSign ? 0 : .max
