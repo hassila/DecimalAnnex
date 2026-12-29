@@ -23,27 +23,27 @@ and it benchmarks favorably against reference implementations.
 
 [DecimalCheck]: https://github.com/xwu/DecimalCheck
 
-| 'Everyday' operands<br>(ns/op)[^1] | DecimalAnnex<br>`66e570a` | Intel<br>2.0U5 | Boost<br>`215bbf0` | Go fork<br>`5032fd7` | Foundation<br>macOS 26.7 |
+| 'Everyday' operands<br>(ns/op)[^1] | DecimalAnnex<br>`c94cec4` | Intel<br>2.0U5 | Boost<br>`0d9bab7` | Go fork<br>`5032fd7` | Foundation<br>macOS 26.7 |
 |:-----------------------------------|--------------------------:|---------------:|-------------------:|---------------------:|-------------------------:|
-| Add                                |                   **2.2** |           29.1 |             18.2   |                5.5   |                    459.6 |
-| Subtract                           |                   **2.3** |           30.0 |             18.7   |                5.5   |                    464.7 |
-| Multiply                           |                     1.8   |           27.5 |              5.5   |              **1.6** |                    334.1 |
-| Divide                             |                  **11.0** |           52.0 |             87.6   |               13.8   |                    944.4 |
-| Fused multiply-add                 |                   **3.5** |           51.9 |             45.7   |               11.2   |                        — |
-| Square root                        |                  **33.2** |           99.0 |             34.9   |             1224.0   |                        — |
-| IEEE remainder                     |                   **3.3** |           20.0 |             21.0   |                9.9   |                        — |
-| Round to integer, ties away        |                   **2.1** |           16.4 |             12.1   |                3.1   |                    313.6 |
+| Add                                |                   **2.2** |           28.9 |             13.9   |                5.5   |                    468.6 |
+| Subtract                           |                   **2.3** |           29.9 |             14.0   |                5.5   |                    470.3 |
+| Multiply                           |                     1.8   |           27.7 |              4.6   |              **1.6** |                    335.1 |
+| Divide                             |                  **10.9** |           56.1 |             84.6   |               13.8   |                    956.8 |
+| Fused multiply-add                 |                   **3.4** |           52.8 |             40.7   |               11.2   |                        — |
+| Square root                        |                  **33.0** |           99.6 |             37.8   |             1226.0   |                        — |
+| IEEE remainder                     |                   **3.2** |           19.9 |             21.4   |                9.9   |                        — |
+| Round to integer, ties away        |                   **2.1** |           16.3 |             12.2   |                3.0   |                    318.2 |
 
-| Wide operands<br>(ns/op)[^2]       | DecimalAnnex<br>`66e570a` | Intel<br>2.0U5 | Boost<br>`215bbf0` | Go fork<br>`5032fd7` | Foundation<br>macOS 26.7 |
+| Wide operands<br>(ns/op)[^2]       | DecimalAnnex<br>`c94cec4` | Intel<br>2.0U5 | Boost<br>`0d9bab7` | Go fork<br>`5032fd7` | Foundation<br>macOS 26.7 |
 |:-----------------------------------|--------------------------:|---------------:|-------------------:|---------------------:|-------------------------:|
-| Add                                |                  **18.9** |           36.6 |             28.0   |               19.5   |                    703.9 |
-| Subtract                           |                  **18.7** |           37.2 |             28.6   |               20.0   |                    708.9 |
-| Multiply                           |                    15.7   |           58.1 |             23.7   |             **14.3** |                    978.3 |
-| Divide                             |                  **22.2** |           51.0 |             91.6   |               29.0   |                   1114.9 |
-| Fused multiply-add                 |                  **29.4** |           91.0 |             63.6   |               35.6   |                        — |
-| Square root                        |                  **33.7** |          101.8 |             39.2   |             1345.7   |                        — |
-| IEEE remainder                     |                  **23.4** |          201.9 |             39.2   |               37.5   |                        — |
-| Round to integer, ties away        |                   **6.0** |           18.1 |             23.4   |               11.5   |                    914.7 |
+| Add                                |                  **16.5** |           36.3 |             22.7   |               19.6   |                    710.7 |
+| Subtract                           |                  **16.7** |           36.8 |             23.4   |               19.9   |                    719.8 |
+| Multiply                           |                  **13.7** |           58.0 |             20.3   |               14.3   |                    991.4 |
+| Divide                             |                  **22.2** |           50.9 |             85.6   |               28.6   |                   1127.8 |
+| Fused multiply-add                 |                  **25.3** |           91.2 |             57.4   |               35.4   |                        — |
+| Square root                        |                  **33.7** |          101.7 |             40.3   |             1352.8   |                        — |
+| IEEE remainder                     |                  **23.2** |          201.9 |             38.8   |               37.4   |                        — |
+| Round to integer, ties away        |                   **6.1** |           18.0 |             23.4   |               11.4   |                    924.3 |
 
 [^1]: Each operand pool contains 65,536 signed values, with independently shuffled copies for the second and third operands.
       (Square root uses the operand’s magnitude.)
