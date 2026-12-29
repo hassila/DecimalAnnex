@@ -55,6 +55,43 @@ extension UInt128 {
       100_000_000_000_000_000_000_000_000_000_000_000_000,    // 38
   ]
 
+  // High halves of powers of ten, starting at `10**39`
+  // (i.e., `10**k >> 128` for `k` in `39...69`).
+  @usableFromInline
+  internal static let _exp10_shr128: [31 of Self] = [
+                                   0x2, // 39
+                                  0x1D, // 40
+                                 0x125, // 41
+                                 0xB7A, // 42
+                                0x72CB, // 43
+                              0x4_7BF1, // 44
+                             0x2C_D76F, // 45
+                            0x1C0_6A5E, // 46
+                           0x1184_27B3, // 47
+                           0xAF29_8D05, // 48
+                         0x6_D79F_8232, // 49
+                        0x44_6C3B_15F9, // 50
+                       0x2AC_3A4E_DBBF, // 51
+                      0x1ABA_4714_957D, // 52
+                    0x1_0B46_C6CD_D6E3, // 53
+                    0xA_70C3_C40A_64E6, // 54
+                   0x68_67A5_A867_F103, // 55
+                  0x414_0C78_940F_6A24, // 56
+                 0x28C8_7CB5_C89A_2571, // 57
+               0x1_97D4_DF19_D605_7673, // 58
+               0xF_EE50_B702_5C36_A080, // 59
+              0x9F_4F27_2617_9A22_4501, // 60
+             0x639_1787_7CEC_0556_B212, // 61
+            0x3E3A_EB4A_E138_3562_F4B8, // 62
+          0x2_6E4D_30EC_CC32_15DD_8F31, // 63
+         0x18_4F03_E93F_F9F4_DAA7_97ED, // 64
+         0xF3_1627_1C7F_C390_8A8B_EF46, // 65
+        0x97E_DD87_1CFD_A3A5_6977_58BF, // 66
+       0x5EF4_A747_21E8_6476_1EA9_7776, // 67
+     0x3_B58E_88C7_5313_EC9D_329E_AAA1, // 68
+    0x25_1791_57C9_3EC7_3E23_FA32_AA4F, // 69
+  ]
+
   /// Pre-computed reciprocal multiplication constants for division by `10**n`.
   ///
   /// Specifically, `shift = ⌊log2(5**n)⌋` and

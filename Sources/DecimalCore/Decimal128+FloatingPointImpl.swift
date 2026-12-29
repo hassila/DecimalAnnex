@@ -390,27 +390,24 @@ extension Decimal128 {
     let logcz = cz._commonLogarithm
     if ez &+ logcz < exy && (cxy.high != 0 || cxy.low >= ._1e34) {
       // Normalize the product while obtaining its remainder.
-      var n: Int
-      var divisor: UInt128
+      let n = Self._excessPrecision(cxy)
+      let divisor = unsafe UInt128._exp10[unchecked: n]
       var quo: UInt128
       var rem: UInt128
       if cxy.high == 0 {
-        n = cxy.low._commonLogarithm &- 33
-        divisor = unsafe ._exp10[unchecked: n]
         (quo, rem) = cxy.low._quotientAndRemainder(dividingBy1e: n)
       } else {
-        // See explanatory comment in `UInt128._commonLogarithm`.
-        // Note that here we underestimate using a closer approximation.
-        n = ((1233 &* (255 &- cxy.high.leadingZeroBitCount)) &>> 12) &- 33
-        divisor = unsafe ._exp10[unchecked: n]
-        (quo, rem) =
-          UInt128._quotientAndRemainder(fullWidth: cxy, dividingBy1e: n)
-        if quo >= ._1e34 {
-          let digit: UInt128
-          (quo, digit) = quo.quotientAndRemainder(dividingBy: 10)
-          rem &+= digit &* divisor
-          divisor &*= 10
-          n &+= 1
+        // Divide by `10**n` using a scaled reciprocal.
+        // See explanatory comments in `_pack`.
+        let (multiplier, shift) = unsafe UInt128._divisionBy1e[unchecked: n]
+        let s = shift &+ n &- 14
+        let a = (cxy.high &<< (128 &- s)) | (cxy.low &>> s)
+        let b = multiplier &- 1
+        quo = a._multipliedFullWidth(by: b).high &>> 14
+        rem = cxy.low &- quo &* divisor
+        if rem >= divisor {
+          quo &+= 1
+          rem &-= divisor
         }
       }
       e = exy &+ n
@@ -470,26 +467,14 @@ extension Decimal128 {
       return sxy ? -abs : abs
     }
 
-    var n: Int
-    var divisor: UInt128 = 0
-    if cxy.high == 0 {
-      n = cxy.low._commonLogarithm &- 33
-    } else {
-      // See explanatory comment in `UInt128._commonLogarithm`.
-      // Note that here we underestimate.
-      n = ((77 &* (255 &- cxy.high.leadingZeroBitCount)) &>> 8) &- 33
-      divisor = unsafe UInt128._exp10[unchecked: n]
-      if cxy >= divisor._multipliedFullWidth(by: ._1e34) {
-        n &+= 1
-      }
-    }
+    let n = Self._excessPrecision(cxy)
     let delta = ez &+ logcz &- (exy &+ n &+ 33)
     if (sameSign ? delta >= 0 : delta >= 2) && ez &+ logcz >= 34 {
       let n_ = n &+ delta
       if n_ >= 1 && n_ <= 38 {
         // Shrink.
         let cz_ = unsafe cz &* ._exp10[unchecked: 33 &- logcz]
-        divisor = unsafe ._exp10[unchecked: n_]
+        var divisor = unsafe UInt128._exp10[unchecked: n_]
         var (q, r) =
           if cxy.high == 0 {
             cxy.low < divisor

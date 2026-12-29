@@ -144,6 +144,28 @@ extension Decimal128 {
     return isSignMinus ? -magnitude : magnitude
   }
 
+  // Returns the number of decimal digits in the given integer significand
+  // minus the precision of this format.
+  @inline(always)
+  internal static func _excessPrecision(
+    _ significand: (high: UInt128, low: UInt128)
+  ) -> Int {
+    assert(
+      significand > (0, 0) &&
+      significand < (0x25179157C93EC73E23FA32AA4F, 0x9d3bda934d8ee6a00000000000000000) /* 1e69 */)
+    let (hi, lo) = significand
+    if hi == 0 { return lo._commonLogarithm &- 33 }
+    // See explanatory comment in `UInt128._commonLogarithm`.
+    let n = ((1233 &* (255 &- hi.leadingZeroBitCount)) &>> 12) &- 33
+    // Since `_exp10_shr128[0]` gives the high half of `10**39`,
+    // to compare the given integer significand against `10**(n + 34)`
+    // we'll look up index `n + 34 - 39`.
+    let cutoff = unsafe UInt128._exp10_shr128[unchecked: n &- 5]
+    if hi != cutoff { return hi > cutoff ? n &+ 1 : n }
+    let divisor = unsafe UInt128._exp10[unchecked: n]
+    return lo >= divisor &* ._1e34 ? n &+ 1 : n
+  }
+
   /// Returns the given intermediate result packed into a `Decimal128`,
   /// handling exponent limits and rounding according to the given rule.
   ///
@@ -219,24 +241,30 @@ extension Decimal128 {
         e = 0
       }
     } else if hi != 0 || lo >= ._1e34 {
-      // See explanatory comment in `UInt128._commonLogarithm`.
-      // Note that here we underestimate using a closer approximation.
-      let x = hi != 0
-        ? 255 &- hi.leadingZeroBitCount
-        : 127 &- lo.leadingZeroBitCount
-      let n = ((1233 &* x) &>> 12) &- 33
+      let n = _excessPrecision(significand)
       divisor = unsafe ._exp10[unchecked: n]
-      (quo, rem) = hi != 0
-        ? UInt128._quotientAndRemainder(fullWidth: (hi, lo), dividingBy1e: n)
-        : lo._quotientAndRemainder(dividingBy1e: n)
-      e &+= n
-      if quo >= ._1e34 {
-        let digit: UInt128
-        (quo, digit) = quo.quotientAndRemainder(dividingBy: 10)
-        rem &+= digit &* divisor
-        divisor &*= 10
-        e &+= 1
+      if hi == 0 {
+        (quo, rem) = lo._quotientAndRemainder(dividingBy1e: n)
+      } else {
+        // Divide by `10**n` using a scaled reciprocal.
+        let (multiplier, shift) = unsafe UInt128._divisionBy1e[unchecked: n]
+        // Since the quotient has 34 digits, shifting the dividend right
+        // by `floor(log2(10**n))` leaves at most 114 bits, so we can keep
+        // as many as 14 guard bits in `a`.
+        let s = shift &+ n &- 14
+        let a = (hi &<< (128 &- s)) | (lo &>> s)
+        // Round the reciprocal down also,
+        // so that `quo` is the exact integer quotient
+        // or underestimates it by one.
+        let b = multiplier &- 1
+        quo = a._multipliedFullWidth(by: b).high &>> 14
+        rem = lo &- quo &* divisor
+        if rem >= divisor {
+          quo &+= 1
+          rem &-= divisor
+        }
       }
+      e &+= n
     } else {
       divisor = 1
       (quo, rem) = (lo, 0)
