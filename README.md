@@ -16,9 +16,10 @@ x + y == 3/10  // true
 `Decimal128` supports signed zeros, subnormal values, infinities, and NaNs, along with familiar operations for classification, comparison, and rounding.
 It conforms to the standard library `FloatingPoint` protocol, making it usable in generic floating-point algorithms.
 
-The implementation is written in native Swift and has no obligate dependency on Foundation.
-(Conversions to and from `Foundation.Decimal` are made available by enabling the package trait `FoundationInterop`.)
-The implementation has been validated against a corpus of published test suites in a [companion repository][DecimalCheck],
+The module is written in native Swift and has no obligate dependency on Foundation.
+Conversions to and from `Foundation.Decimal` are made available by enabling the package trait `FoundationInterop`.
+
+This implementation has been validated against a corpus of published test suites in a [companion repository][DecimalCheck],
 and it benchmarks favorably against reference implementations.
 
 [DecimalCheck]: https://github.com/xwu/DecimalCheck
